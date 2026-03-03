@@ -17,7 +17,7 @@ extern const uint8_t ulp_main_bin_end[]   asm("_binary_read_bme280_bin_end");
 #define ULP_I2C_SDA_IO 1
 #define ULP_I2C_SCL_IO 2
 
-#define TIME_TO_ULP_SLEEP_MS 10 * 1000000 // 30 seconds  
+#define TIME_TO_ULP_SLEEP_MS 10 * 1000000 // 10 seconds  
 
 static const char *TAG = "ULP";
 
@@ -44,17 +44,17 @@ void app_main(void)
     if (cause == ESP_SLEEP_WAKEUP_ULP) {
         ESP_LOGI(TAG, "Acordado por ULP\n");
 
-        ulp_riscv_timer_stop();
+        // ulp_riscv_timer_stop();
+        // ulp_riscv_halt();
 
         sensor_thresholds *thresholds = (sensor_thresholds *)&ulp_thresholds;
 
-        ESP_LOGI(TAG, "Limites definidos - Temperatura: %d, Pressão: %d, Umidade: %d\n", thresholds->temp_high_threshold, thresholds->press_high_threshold, thresholds->hum_high_threshold);
-        ESP_LOGI(TAG,"Raw Pressure: %lu, Raw Temperature: %lu, Raw Humidity: %lu\n", ulp_raw_press_data, ulp_raw_temp_data, ulp_raw_hum_data);
+        ESP_LOGI(TAG, "Limites definidos - Temperatura: %.2f °C, Pressão: %.2f Pa, Umidade: %.2f %%\n", thresholds->temp_high_threshold / 100.0, thresholds->press_high_threshold / 256.0, thresholds->hum_high_threshold / 1024.0);
+        ESP_LOGI(TAG,"Temperatura bruta: %lu, Pressão bruta: %lu, Umidade bruta: %lu\n", ulp_raw_temp_data, ulp_raw_press_data, ulp_raw_hum_data);
         int32_t temp = ulp_temperature_data;
-        ESP_LOGI(TAG,"Compensated Pressure: %.2f Pa, Compensated Temperature: %.2f °C, Compensated Humidity: %.2f %%\n", ulp_pressure_data / 256.0, temp / 100.0, ulp_humidity_data / 1024.0);
-        //ESP_LOGI(TAG, "Teste: %lu\n", ulp_teste);
+        ESP_LOGI(TAG,"Temperatura compensada: %.2f °C, Pressão compensada: %.2f Pa, Umidade compensada: %.2f %%\n", temp / 100.0, ulp_pressure_data / 256.0, ulp_humidity_data / 1024.0);
         
-        ulp_riscv_timer_resume();
+        //ulp_riscv_timer_resume();
     }
 
     ESP_LOGI(TAG, "Entrando em Deep Sleep\n");
@@ -63,20 +63,6 @@ void app_main(void)
     
     esp_sleep_enable_ulp_wakeup();
     esp_deep_sleep_start();
-
-    // while(1){
-    //     ESP_LOGI(TAG, "Calibration data: ");
-    //     ESP_LOGI(TAG,"dig_T1: %lu, dig_T2: %d, dig_T3: %d", config->dig_T1, config->dig_T2, config->dig_T3);
-    //     ESP_LOGI(TAG,"dig_P1: %u, dig_P2: %d, dig_P3: %d, dig_P4: %d, dig_P5: %d, dig_P6: %d, dig_P7: %d, dig_P8: %d, dig_P9: %d", 
-    //              config->dig_P1, config->dig_P2, config->dig_P3, config->dig_P4, config->dig_P5, 
-    //              config->dig_P6, config->dig_P7, config->dig_P8, config->dig_P9);
-    //     ESP_LOGI(TAG,"dig_H1: %u, dig_H2: %d, dig_H3: %u, dig_H4: %d, dig_H5: %d, dig_H6: %d", 
-    //              config->dig_H1, config->dig_H2, config->dig_H3, config->dig_H4, config->dig_H5, config->dig_H6);
-    //     ESP_LOGI(TAG,"Raw Pressure: %lu, Raw Temperature: %lu, Raw Humidity: %lu\n", ulp_raw_press_data, ulp_raw_temp_data, ulp_raw_hum_data);
-    //     int32_t temp = ulp_temperature_data;
-    //     ESP_LOGI(TAG,"Compensated Pressure: %.2f Pa, Compensated Temperature: %.2f °C, Compensated Humidity: %.2f %%\n", ulp_pressure_data / 256.0, temp / 100.0, ulp_humidity_data / 1024.0);
-    //     vTaskDelay(pdMS_TO_TICKS(2000));
-    // }
 }
 
 void init_ulp_program(void)
@@ -119,11 +105,11 @@ void init_i2c_ulp(void){
 
     ret = ulp_riscv_i2c_master_init(&i2c_cfg);
     if (ret != ESP_OK) {
-        ESP_LOGE(TAG,"Falha ao iniciar o LP I2C\n");
+        ESP_LOGE(TAG,"Falha ao iniciar o ULP I2C\n");
         abort();
     }
 
-    ESP_LOGI(TAG,"LP I2C inicializado com sucesso\n");
+    ESP_LOGI(TAG,"ULP I2C inicializado com sucesso\n");
 }
 
 void setup_calib_data(bme280_calib_data *config){
@@ -166,5 +152,5 @@ void setup_calib_data(bme280_calib_data *config){
 void setup_thresholds(sensor_thresholds *thresholds){
     thresholds->temp_high_threshold = 3000;
     thresholds->press_high_threshold = 110000 * 256;
-    thresholds->hum_high_threshold = 80000 * 1024;
+    thresholds->hum_high_threshold = 80 * 1024;
 }

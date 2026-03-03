@@ -12,8 +12,6 @@ uint32_t pressure_data;
 int32_t temperature_data;
 uint32_t humidity_data;
 
-uint32_t teste;
-
 sensor_thresholds thresholds;
 
 void cfg_humidity_sensor(void){
@@ -52,11 +50,12 @@ void read_sensor_data(){
 void main(void){
     ulp_riscv_i2c_master_set_slave_addr(BME280_I2C_ADDR);
 
-    //Confingure the BME280 sensor
+    //Configura o sensor BME280
     cfg_humidity_sensor();
     cfg_press_and_temp_sensor();
 
-    ulp_riscv_delay_cycles(150 * ULP_RISCV_CYCLES_PER_MS);
+    //Delay para leitura do sensor
+    ulp_riscv_delay_cycles(BME280_TEMP_DELAY_FOR_READ_MS * ULP_RISCV_CYCLES_PER_MS);
 
     read_sensor_data();
 

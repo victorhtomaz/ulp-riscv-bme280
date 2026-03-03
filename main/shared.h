@@ -8,8 +8,9 @@
 #define BME280_REG_CTRL_HUM 0xF2
 #define BME280_REG_CTRL_MEAS 0xF4
 
-#define BME280_CMD_HUM 0x05 // Humidity oversampling x16
-#define BME280_CMD_PRESS_TEMP 0xB7 // Pressure and Temperature oversampling x16, mode forced
+#define BME280_CMD_HUM 0x01 // Humidity oversampling x1
+#define BME280_CMD_PRESS_TEMP 0x25 // Pressure and Temperature oversampling x1, mode forced
+#define BME280_TEMP_DELAY_FOR_READ_MS 20
 
 #define BME280_REG_CALIB_START 0x88
 #define BME280_REG_CALIB_H1_ADDR 0xA1
